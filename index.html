@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WW3 Simulation Platform Node · AEON Control Center</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#111823; --muted:#8591a6; --text:#e7edf6; --accent:#59f; --good:#18b663; --warn:#e0a400; --bad:#f74e4e;
+      --mono:"SFMono-Regular","Menlo","Consolas","Liberation Mono",monospace;
+      --round:16px;
+    }
+    html,body{height:100%;background:var(--bg);color:var(--text);margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    h1,h2,h3{margin:0 0 .4rem 0}
+    .wrap{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px}
+    .panel{background:var(--panel);border-radius:var(--round);box-shadow:0 10px 30px rgba(0,0,0,.35);padding:16px;border:1px solid #1a2433}
+    .stack{display:grid;gap:12px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{font-size:.85rem;color:var(--muted)}
+    input,select,textarea,button{border-radius:12px;border:1px solid #263246;background:#0e1520;color:var(--text);padding:10px;font-family:var(--mono);font-size:.92rem}
+    textarea{min-height:82px;resize:vertical}
+    button{cursor:pointer;background:linear-gradient(180deg,#2a3b64,#1c2950);border-color:#2a3b64}
+    button.primary{background:linear-gradient(180deg,#3f66ff,#274bff);border-color:#3f66ff}
+    button.ghost{background:transparent}
+    .grid{display:grid;gap:12px}
+    .cols-2{grid-template-columns:1fr 1fr}
+    .cols-3{grid-template-columns:repeat(3,1fr)}
+    .cols-4{grid-template-columns:repeat(4,1fr)}
+    .badge{padding:4px 8px;border-radius:12px;background:#0e1a2e;border:1px solid #293b61;color:#bcd; font-family:var(--mono);font-size:.75rem}
+    .status{display:flex;gap:8px;flex-wrap:wrap}
+    .dot{width:10px;height:10px;border-radius:50%}
+    .good{background:var(--good);box-shadow:0 0 12px var(--good)}
+    .warn{background:var(--warn);box-shadow:0 0 12px var(--warn)}
+    .bad{background:var(--bad);box-shadow:0 0 12px var(--bad)}
+    .mono{font-family:var(--mono)}
+    .scroll{max-height:240px;overflow:auto;border:1px dashed #24324a;border-radius:12px;padding:8px}
+    .kv{display:grid;grid-template-columns:180px 1fr;gap:6px;align-items:center}
+    code.pre{display:block;white-space:pre-wrap;word-break:break-all;background:#0a1222;border:1px solid #1d2b4c;border-radius:12px;padding:10px;}
+    .table{width:100%;border-collapse:separate;border-spacing:0;}
+    .table th,.table td{padding:8px 10px;border-bottom:1px solid #1f2b43;font-size:.88rem}
+    .table th{color:#a8b4c9;text-align:left}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid #29406d;border-radius:999px;background:#0d172b;font-family:var(--mono);font-size:.75rem}
+    .footer{opacity:.7;font-size:.8rem;margin-top:8px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tab{padding:6px 10px;border:1px solid #2a3f69;border-radius:14px;background:#0d172b;cursor:pointer}
+    .tab.active{background:#1a2b4f}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- LEFT SIDEBAR: Mission + Node Builder -->
+    <section class="panel stack" style="height:fit-content">
+      <div>
+        <h1>AEON Control · WW3 Simulation</h1>
+        <div class="status" style="margin-top:8px">
+          <span class="badge">MODE: NASA‑style Ops Console</span>
+          <span class="badge">Encoder: Bitcoin‑style varints · SHA‑256d</span>
+          <span class="badge" id="clock">—:—:—</span>
+        </div>
+      </div>
+
+      <div class="panel stack" style="background:#0d1524">
+        <h3>Mission Context</h3>
+        <p style="margin:.25rem 0 0 0;color:#b9c6dc">Economic‑supremacy framing with <b>Canada</b> and <b>USA</b>. Build nodes capturing demographics, GDP, outputs, resources & minerals (export/import), production & supply synthesizers. Chain → Encode → Export. Log visits. Track time. Archive UAP events. Design workflows.</p>
+      </div>
+
+      <div class="stack">
+        <h3>Node Builder</h3>
+        <div class="grid cols-2">
+          <div class="stack"><label>City</label><input id="city" placeholder="e.g., Toronto"/></div>
+          <div class="stack"><label>State / Province</label><input id="state" placeholder="e.g., Ontario"/></div>
+          <div class="stack"><label>Country</label><select id="country"><option>Canada</option><option>United States</option><option>Other</option></select></div>
+          <div class="stack"><label>Platform</label><input id="platform" placeholder="e.g., WW3:SIM/NASA‑OPS"/></div>
+        </div>
+        <div class="grid cols-2">
+          <div class="stack"><label>Population (approx.)</label><input id="population" placeholder="e.g., 2930000"/></div>
+          <div class="stack"><label>GDP (USD, approx.)</label><input id="gdp" placeholder="e.g., 165000000000"/></div>
+        </div>
+        <div class="stack"><label>Outputs (goods/services)</label><textarea id="outputs" placeholder='e.g., fintech; autos; aerospace MRO'></textarea></div>
+        <div class="grid cols-2">
+          <div class="stack"><label>Exports (resources & minerals)</label><textarea id="exports" placeholder='e.g., potash; nickel; crude; lumber'></textarea></div>
+          <div class="stack"><label>Imports (resources & minerals)</label><textarea id="imports" placeholder='e.g., rare earths; semiconductors; refined fuels'></textarea></div>
+        </div>
+        <div class="stack"><label>Production · Supply · Synthesizers</label><textarea id="synth" placeholder='e.g., shipyards; fab capacity; energy synthesis; logistics hubs'></textarea></div>
+        <div class="row">
+          <button id="addNode" class="primary">Add Node → Pending Block</button>
+          <button id="reset" class="ghost">Reset</button>
+        </div>
+      </div>
+
+      <div class="footer">Tip: build several nodes then <b>Encode & Chain</b>. Export JSON for downstream sims.</div>
+    </section>
+
+    <!-- RIGHT MAIN: Tabs -->
+    <section class="stack">
+
+      <div class="tabs">
+        <div class="tab active" data-tab="encode">Encode/Chain</div>
+        <div class="tab" data-tab="trade">Trade Calculator</div>
+        <div class="tab" data-tab="spec">Blockchain Speculation</div>
+        <div class="tab" data-tab="uap">UAP & Anomalous Archive</div>
+        <div class="tab" data-tab="workflow">Workflow Topology</div>
+        <div class="tab" data-tab="log">Visit & Time Log</div>
+        <div class="tab" data-tab="book">Bookmarks</div>
+      </div>
+
+      <!-- ENCODE / CHAIN -->
+      <div class="panel stack tabpane" id="pane-encode">
+        <h3>Pending MythOps (ready to encode)</h3>
+        <div id="pending" class="scroll mono"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="encode" class="primary">Encode → New Block</button>
+          <button id="exportPending" class="ghost">Export Pending JSON</button>
+        </div>
+        <h3 style="margin-top:8px">Chain</h3>
+        <table class="table mono" id="chainTable"><thead><tr><th>#</th><th>block_id</th><th>prev</th><th>mythops</th><th>crc</th></tr></thead><tbody></tbody></table>
+        <div class="row" style="margin-top:8px">
+          <button id="exportChain" class="primary">Export Chain JSON</button>
+          <button id="clearChain" class="ghost">Clear Chain</button>
+        </div>
+        <div class="stack">
+          <h3>Encoder Output</h3>
+          <div class="grid cols-3">
+            <div class="stack"><label>Block ID</label><div id="blockId" class="pill">—</div></div>
+            <div class="stack"><label>AEON Meta</label><div id="meta" class="pill">—</div></div>
+            <div class="stack"><label>Merkle Root</label><div id="merkle" class="pill">—</div></div>
+          </div>
+          <label style="margin-top:8px">Serialized Hex</label>
+          <code class="pre mono" id="hex">—</code>
+        </div>
+        <div class="panel stack">
+          <h3>[monitor][the][situation] — Ops Telemetry</h3>
+          <div class="row">
+            <div class="dot good"></div><span class="badge">Hash pipeline nominal</span>
+            <div class="dot warn"></div><span class="badge">Economic stress test running</span>
+            <div class="dot bad"></div><span class="badge">Strategic escalation sandboxed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRADE CALCULATOR -->
+      <div class="panel stack tabpane" id="pane-trade" style="display:none">
+        <h3>Trade Calculator (exports/imports)</h3>
+        <div class="grid cols-4">
+          <input id="t-commodity" placeholder="commodity"/>
+          <input id="t-direction" placeholder="export|import"/>
+          <input id="t-qty" placeholder="qty"/>
+          <input id="t-price" placeholder="unit price USD"/>
+        </div>
+        <div class="row"><button id="t-add" class="primary">Add Line</button><button id="t-clear" class="ghost">Clear</button><button id="t-to-mythop" class="ghost">Push Summary → Pending</button></div>
+        <table class="table mono" id="t-table"><thead><tr><th>#</th><th>commodity</th><th>dir</th><th>qty</th><th>unit</th><th>value</th></tr></thead><tbody></tbody><tfoot><tr><th colspan="5">exports total</th><th id="t-exp">0</th></tr><tr><th colspan="5">imports total</th><th id="t-imp">0</th></tr><tr><th colspan="5">balance</th><th id="t-bal">0</th></tr></tfoot></table>
+      </div>
+
+      <!-- BLOCKCHAIN SPECULATION -->
+      <div class="panel stack tabpane" id="pane-spec" style="display:none">
+        <h3>Blockchain Speculation</h3>
+        <div class="grid cols-3">
+          <input id="s-asset" placeholder="asset (e.g., BTC, ETH)"/>
+          <input id="s-horizon" placeholder="horizon (days)"/>
+          <input id="s-pos" placeholder="position (long/short)"/>
+        </div>
+        <textarea id="s-thesis" placeholder="thesis & risk"></textarea>
+        <div class="row"><button id="s-to-mythop" class="primary">Create spec.mythop → Pending</button></div>
+        <div class="scroll mono" id="s-log"></div>
+      </div>
+
+      <!-- UAP ARCHIVE -->
+      <div class="panel stack tabpane" id="pane-uap" style="display:none">
+        <h3>UAP & Anomalous Phenomena Archive</h3>
+        <div class="grid cols-3">
+          <input id="u-date" type="date"/>
+          <input id="u-location" placeholder="location"/>
+          <input id="u-class" placeholder="class (visual/radar/bio/etc.)"/>
+        </div>
+        <textarea id="u-notes" placeholder="notes/links"></textarea>
+        <div class="row"><button id="u-add" class="primary">Archive Event</button><button id="u-to-mythop" class="ghost">Push UAP → Pending</button></div>
+        <div class="scroll mono" id="u-list"></div>
+      </div>
+
+      <!-- WORKFLOW TOPOLOGY -->
+      <div class="panel stack tabpane" id="pane-workflow" style="display:none">
+        <h3>Workflow Topology Generator</h3>
+        <div class="grid cols-3">
+          <input id="w-name" placeholder="workflow name"/>
+          <input id="w-stage" placeholder="stage label"/>
+          <input id="w-next" placeholder="next stage (comma sep)"/>
+        </div>
+        <div class="row"><button id="w-add" class="primary">Add Stage</button><button id="w-clear" class="ghost">Clear</button><button id="w-to-mythop" class="ghost">Push Topology → Pending</button></div>
+        <div class="scroll mono" id="w-json"></div>
+      </div>
+
+      <!-- VISIT & TIME LOG -->
+      <div class="panel stack tabpane" id="pane-log" style="display:none">
+        <h3>Visit Logger & Timer</h3>
+        <div class="grid cols-3">
+          <input id="v-url" placeholder="site or note"/>
+          <input id="v-tag" placeholder="tag (intel/trade/uap)"/>
+          <button id="v-bookmark">Bookmark</button>
+        </div>
+        <div class="row"><button id="v-log" class="primary">Log Visit</button><button id="v-clear" class="ghost">Clear Visits</button><button id="v-export" class="ghost">Export Visits JSON</button></div>
+        <div class="row"><button id="timer-start">▶ start</button><button id="timer-stop">⏸ stop</button><span class="badge" id="timer-badge">0s</span></div>
+        <div class="scroll mono" id="v-list"></div>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div class="panel stack tabpane" id="pane-book" style="display:none">
+        <h3>Bookmarks</h3>
+        <div class="grid cols-3"><input id="b-url" placeholder="https://…"/><input id="b-name" placeholder="name"/><button id="b-add">Add</button></div>
+        <div class="scroll mono" id="b-list"></div>
+        <div class="row"><button id="b-export" class="ghost">Export Bookmarks JSON</button><button id="b-clear" class="ghost">Clear Bookmarks</button></div>
+      </div>
+
+    </section>
+  </div>
+
+  <script>
+  // ---------- Utility: little-endian writers + varint ----------
+  class ByteWriter{ constructor(){ this.a=[]; }
+    push(b){ this.a.push(...b); }
+    u8(v){ this.a.push(v&0xff); }
+    u32(v){ this.push(new Uint8Array(new Uint32Array([v>>>0]).buffer)); }
+    u64(v){ const lo=v>>>0, hi=Math.floor(v/2**32)>>>0; this.u32(lo); this.u32(hi); }
+    varbytes(u8arr){ this.varint(u8arr.length); this.push(u8arr); }
+    varint(i){ if(i<0xfd){ this.u8(i); } else if(i<=0xffff){ this.u8(0xfd); this.push(new Uint8Array(new Uint16Array([i]).buffer)); }
+      else if(i<=0xffffffff){ this.u8(0xfe); this.u32(i); } else { this.u8(0xff); const dv=new DataView(new ArrayBuffer(8)); dv.setBigUint64(0, BigInt(i), true); this.push(new Uint8Array(dv.buffer)); } }
+    toU8(){ return new Uint8Array(this.a); }
+  }
+  const enc = (s)=> new TextEncoder().encode(s);
+  const hexToBytes = (hex)=>{ if(!hex) return new Uint8Array(); hex = hex.replace(/^0x/,''); const out=new Uint8Array(hex.length/2); for(let i=0;i<hex.length;i+=2) out[i/2]=parseInt(hex.slice(i,i+2),16); return out; };
+  const bytesToHex = (b)=> Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('');
+
+  // ---------- CRC32 ----------
+  const CRC_TABLE = (()=>{ let c, table=[]; for(let n=0;n<256;n++){ c=n; for(let k=0;k<8;k++) c = (c&1)? (0xEDB88320 ^ (c>>>1)) : (c>>>1); table[n]=c>>>0; } return table; })();
+  function crc32(u8){ let c=0^(-1); for(let i=0;i<u8.length;i++){ c=(c>>>8) ^ CRC_TABLE[(c^u8[i]) & 0xff]; } return ((c^(-1))>>>0).toString(16).toUpperCase().padStart(8,'0'); }
+
+  // ---------- SHA256d (WebCrypto) ----------
+  async function sha256(u8){ const buf = await crypto.subtle.digest('SHA-256', u8); return new Uint8Array(buf); }
+  async function sha256d(u8){ return await sha256(await sha256(u8)); }
+
+  // ---------- Mythop serialization ----------
+  function serMythop(m){ const w=new ByteWriter(); w.u32(m.version);
+    w.varbytes(enc(m.op));
+    w.varbytes(enc(JSON.stringify(m.args??{}, (k,v)=>v, 0)));
+    const ins = m.inputs??[]; w.varint(ins.length); for(const x of ins){ w.varbytes(hexToBytes(x.ref_block||'')); w.u32(x.ref_op>>>0); }
+    const outs = m.outputs??[]; w.varint(outs.length); for(const o of outs){ w.varbytes(enc(o.artifact_cid||'')); w.varbytes(hexToBytes(o.glyph_hash||'')); w.varbytes(enc(o.claim||'')); }
+    w.varbytes(enc(JSON.stringify(m.work??{}, (k,v)=>v, 0)));
+    const sigs = [...(m.signatures??[])].sort((a,b)=> (a.pubkey||'').localeCompare(b.pubkey||''));
+    w.varint(sigs.length); for(const s of sigs){ w.varbytes(enc(s.pubkey||'')); w.varbytes(enc(s.sig||'')); w.varbytes(enc(s.role||'')); }
+    return w.toU8(); }
+
+  // ---------- Header serialization ----------
+  function serHeaderCore(h){ const w=new ByteWriter(); w.u32(h.version>>>0); w.varbytes(hexToBytes(h.prev_block_hash)); w.varbytes(hexToBytes(h.merkle_root)); w.u64(Number(h.timestamp)); w.u32(h.difficulty_target>>>0); w.u32(h.nonce>>>0); return w.toU8(); }
+  function serHeaderFull(h){ const w=new ByteWriter(); w.push(serHeaderCore(h)); w.varbytes(enc(JSON.stringify(h.pow_receipt||{}, (k,v)=>v, 0))); w.varbytes(enc(JSON.stringify(h.meta||{}, (k,v)=>v, 0))); return w.toU8(); }
+
+  // ---------- Merkle ----------
+  async function merkleRoot(mythops){ let leaves=[]; for(const m of mythops){ leaves.push(await sha256d(serMythop(m))); }
+    if(leaves.length===0) return new Uint8Array(32);
+    if(leaves.length%2===1) leaves.push(leaves[leaves.length-1]);
+    while(leaves.length>1){ const next=[]; for(let i=0;i<leaves.length;i+=2){ const cat=new Uint8Array(leaves[i].length+leaves[i+1].length); cat.set(leaves[i],0); cat.set(leaves[i+1],leaves[i].length); next.push(await sha256d(cat)); }
+      if(next.length%2===1 && next.length!==1) next.push(next[next.length-1]); leaves=next; }
+    return leaves[0]; }
+
+  // ---------- Block encode (matches python semantics) ----------
+  async function encodeBlock(block, prev_block_id){ block.header.prev_block_hash = prev_block_id || '00'.repeat(32);
+    const mr = await merkleRoot(block.mythops); block.header.merkle_root = bytesToHex(mr);
+    const headerCore = serHeaderCore(block.header); const bid = bytesToHex(await sha256d(headerCore));
+    const full = serHeaderFull(block.header);
+    const w=new ByteWriter(); w.push(full); w.varint(block.mythops.length); for(const m of block.mythops){ w.push(serMythop(m)); }
+    const bytes = w.toU8(); const crc = crc32(bytes);
+    const out = { block_id:bid, serialized_hex: bytesToHex(bytes), block, aeon_meta:{ "ζ": (block.header.meta?.ζ ?? 1.0), braid_order:"1→3→2", crc:`CRC32:${crc}`, lexicon_version:"v1.3.1", sigil:"𓂀∿🜂" } };
+    return out; }
+
+  // ---------- State & Persistence ----------
+  const PENDING = JSON.parse(localStorage.getItem('aeon_pending')||'[]');
+  const CHAIN   = JSON.parse(localStorage.getItem('aeon_chain')||'[]');
+  const TRADE   = JSON.parse(localStorage.getItem('aeon_trade')||'[]');
+  const SPEC    = JSON.parse(localStorage.getItem('aeon_spec')||'[]');
+  const UAP     = JSON.parse(localStorage.getItem('aeon_uap')||'[]');
+  const VISITS  = JSON.parse(localStorage.getItem('aeon_visits')||'[]');
+  const BOOK    = JSON.parse(localStorage.getItem('aeon_book')||'[]');
+  const FLOW    = JSON.parse(localStorage.getItem('aeon_flow')||'{"name":"","stages":{}}');
+  function save(){ localStorage.setItem('aeon_pending',JSON.stringify(PENDING)); localStorage.setItem('aeon_chain',JSON.stringify(CHAIN)); localStorage.setItem('aeon_trade',JSON.stringify(TRADE)); localStorage.setItem('aeon_spec',JSON.stringify(SPEC)); localStorage.setItem('aeon_uap',JSON.stringify(UAP)); localStorage.setItem('aeon_visits',JSON.stringify(VISITS)); localStorage.setItem('aeon_book',JSON.stringify(BOOK)); localStorage.setItem('aeon_flow',JSON.stringify(FLOW)); }
+
+  // ---------- Helpers ----------
+  function $(id){ return document.getElementById(id); }
+  function now(){ return new Date().toISOString(); }
+  function redrawPending(){ $("pending").textContent = JSON.stringify(PENDING, null, 2); save(); }
+  function redrawChain(){ const tbody=$("chainTable").querySelector('tbody'); tbody.innerHTML=''; CHAIN.forEach((b,i)=>{ const tr=document.createElement('tr'); const prev = (i===0? '0…' : CHAIN[i-1].block_id.slice(0,8)+'…'); const crc=b.aeon_meta.crc.split(':')[1]; tr.innerHTML = `<td>${i+1}</td><td title="${b.block_id}">${b.block_id.slice(0,16)}…</td><td>${prev}</td><td>${b.block.mythops.length}</td><td>${crc}</td>`; tbody.appendChild(tr); }); save(); }
+  function download(filename, text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download=filename; a.click(); URL.revokeObjectURL(a.href); }
+
+  // ---------- Tabs ----------
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); t.classList.add('active'); document.querySelectorAll('.tabpane').forEach(p=>p.style.display='none'); $("pane-"+t.dataset.tab).style.display='block'; });
+
+  // ---------- Node Builder Actions ----------
+  $("addNode").onclick=()=>{ const node = { city:$("city").value.trim(), state:$("state").value.trim(), country:$("country").value, platform:$("platform").value.trim(), population:$("population").value.trim(), gdp:$("gdp").value.trim(), outputs:$("outputs").value.trim(), exports:$("exports").value.trim(), imports:$("imports").value.trim(), synth:$("synth").value.trim() };
+    PENDING.push({version:1, op:"econ.node", args:{city:node.city,state:node.state,country:node.country,platform:node.platform}, inputs:[], outputs:[{artifact_cid:"econ://outputs", glyph_hash:"", claim:node.outputs||""},{artifact_cid:"econ://exports", glyph_hash:"", claim:node.exports||""},{artifact_cid:"econ://imports", glyph_hash:"", claim:node.imports||""}], work:{population:Number(node.population||0), gdp_usd:Number(node.gdp||0), synthesizers:node.synth||"", narrative:"economic‑supremacy·canada+usa·ww3-encoder"}, signatures:[] }); redrawPending(); };
+  $("reset").onclick=()=>{ ["city","state","platform","population","gdp","outputs","exports","imports","synth"].forEach(id=>$(id).value=''); };
+
+  // ---------- Encode / Chain ----------
+  $("encode").onclick=async()=>{ if(PENDING.length===0){ alert('No pending mythops. Add a node first.'); return; }
+    const block = { header:{ version:1, prev_block_hash: '00'.repeat(32), merkle_root:'', timestamp: Math.floor(Date.now()/1000), difficulty_target: 0x1d00ffff>>>0, nonce: Math.floor(Math.random()*2**32)>>>0, pow_receipt:{}, meta:{"ζ":0.92} }, mythops: PENDING.splice(0) };
+    const prev = CHAIN.length? CHAIN[CHAIN.length-1].block_id : undefined; const out = await encodeBlock(block, prev); CHAIN.push(out); redrawPending(); redrawChain();
+    $("blockId").textContent = out.block_id.slice(0,32)+'…'; $("meta").textContent = out.aeon_meta.crc + ' | ζ=' + out.aeon_meta["ζ"]; $("merkle").textContent = out.block.header.merkle_root.slice(0,32)+'…'; $("hex").textContent = out.serialized_hex; };
+  $("exportPending").onclick=()=> download('pending_mythops.json', JSON.stringify(PENDING,null,2));
+  $("exportChain").onclick=()=> download('ww3_aeon_chain.json', JSON.stringify(CHAIN,null,2));
+  $("clearChain").onclick=()=>{ if(confirm('Clear chain?')){ CHAIN.length=0; redrawChain(); $("blockId").textContent='—'; $("meta").textContent='—'; $("merkle").textContent='—'; $("hex").textContent='—'; } };
+
+  // ---------- Trade Calculator ----------
+  function redrawTrade(){ const tb=$("t-table").querySelector('tbody'); tb.innerHTML=''; let exp=0, imp=0; TRADE.forEach((r,i)=>{ const v=(Number(r.qty)||0)*(Number(r.price)||0); if(r.dir.toLowerCase().startsWith('exp')) exp+=v; else imp+=v; const tr=document.createElement('tr'); tr.innerHTML=`<td>${i+1}</td><td>${r.com}</td><td>${r.dir}</td><td>${r.qty}</td><td>${r.price}</td><td>${v.toFixed(2)}</td>`; tb.appendChild(tr); }); $("t-exp").textContent=exp.toFixed(2); $("t-imp").textContent=imp.toFixed(2); $("t-bal").textContent=(exp-imp).toFixed(2); save(); }
+  $("t-add").onclick=()=>{ TRADE.push({ com:$("t-commodity").value.trim(), dir:$("t-direction").value.trim(), qty:$("t-qty").value.trim(), price:$("t-price").value.trim() }); redrawTrade(); };
+  $("t-clear").onclick=()=>{ TRADE.length=0; redrawTrade(); };
+  $("t-to-mythop").onclick=()=>{ const exp=parseFloat($("t-exp").textContent)||0, imp=parseFloat($("t-imp").textContent)||0; PENDING.push({version:1,op:"trade.summary",args:{},inputs:[],outputs:[],work:{exports_total_usd:exp,imports_total_usd:imp,balance_usd:exp-imp,lines:TRADE},signatures:[]}); redrawPending(); };
+
+  // ---------- Blockchain Speculation ----------
+  function redrawSpec(){ $("s-log").textContent = JSON.stringify(SPEC,null,2); save(); }
+  $("s-to-mythop").onclick=()=>{ const rec={asset:$("s-asset").value.trim(), horizon_days:Number($("s-horizon").value||0), position:$("s-pos").value.trim(), thesis:$("s-thesis").value.trim(), t:now()}; SPEC.push(rec); PENDING.push({version:1,op:"spec.trade",args:{asset:rec.asset,position:rec.position},inputs:[],outputs:[],work:{horizon_days:rec.horizon_days,thesis:rec.thesis,t:rec.t},signatures:[]}); redrawSpec(); redrawPending(); };
+
+  // ---------- UAP Archive ----------
+  function redrawUAP(){ $("u-list").textContent = JSON.stringify(UAP,null,2); save(); }
+  $("u-add").onclick=()=>{ UAP.push({date:$("u-date").value,location:$("u-location").value.trim(),class:$("u-class").value.trim(),notes:$("u-notes").value.trim(),t:now()}); redrawUAP(); };
+  $("u-to-mythop").onclick=()=>{ if(UAP.length===0){ alert('No UAP records'); return;} const last=UAP[UAP.length-1]; PENDING.push({version:1,op:"uap.event",args:{date:last.date,location:last.location,class:last.class},inputs:[],outputs:[{artifact_cid:"uap://notes",glyph_hash:"",claim:last.notes}],work:{t:last.t},signatures:[]}); redrawPending(); };
+
+  // ---------- Workflow Topology ----------
+  function redrawFlow(){ $("w-json").textContent = JSON.stringify(FLOW,null,2); save(); }
+  $("w-add").onclick=()=>{ const name=$("w-name").value.trim(); if(name) FLOW.name=name; const s=$("w-stage").value.trim(); const n=$("w-next").value.trim(); if(s){ FLOW.stages = FLOW.stages||{}; FLOW.stages[s] = (n? n.split(',').map(x=>x.trim()).filter(Boolean):[]); } redrawFlow(); };
+  $("w-clear").onclick=()=>{ FLOW.name=''; FLOW.stages={}; redrawFlow(); };
+  $("w-to-mythop").onclick=()=>{ PENDING.push({version:1,op:"workflow.topology",args:{name:FLOW.name},inputs:[],outputs:[],work:{stages:FLOW.stages},signatures:[]}); redrawPending(); };
+
+  // ---------- Visit & Time Log + Bookmarks ----------
+  function redrawVisits(){ $("v-list").textContent = JSON.stringify(VISITS,null,2); save(); }
+  $("v-log").onclick=()=>{ VISITS.push({url:$("v-url").value.trim(), tag:$("v-tag").value.trim(), t:now()}); redrawVisits(); };
+  $("v-clear").onclick=()=>{ VISITS.length=0; redrawVisits(); };
+  $("v-export").onclick=()=> download('visits.json', JSON.stringify(VISITS,null,2));
+  $("v-bookmark").onclick=()=>{ BOOK.push({url:$("v-url").value.trim(), name:$("v-tag").value.trim()||$("v-url").value.trim(), t:now()}); redrawBookmarks(); };
+
+  function redrawBookmarks(){ $("b-list").textContent = JSON.stringify(BOOK,null,2); save(); }
+  $("b-add").onclick=()=>{ BOOK.push({url:$("b-url").value.trim(), name:$("b-name").value.trim()||$("b-url").value.trim(), t:now()}); redrawBookmarks(); };
+  $("b-clear").onclick=()=>{ BOOK.length=0; redrawBookmarks(); };
+  $("b-export").onclick=()=> download('bookmarks.json', JSON.stringify(BOOK,null,2));
+
+  // ---------- Timer ----------
+  let timerId=null, startTs=null, elapsed=0; function updateTimer(){ const v = (elapsed + (startTs? (Date.now()-startTs):0))/1000; $("timer-badge").textContent = Math.floor(v)+'s'; }
+  $("timer-start").onclick=()=>{ if(!startTs){ startTs=Date.now(); timerId=setInterval(updateTimer, 1000);} };
+  $("timer-stop").onclick=()=>{ if(startTs){ elapsed += Date.now()-startTs; startTs=null; clearInterval(timerId); updateTimer(); } };
+
+  // ---------- Clock ----------
+  setInterval(()=>{ const d=new Date(); const pad=(n)=> String(n).padStart(2,'0'); $("clock").textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; },1000);
+
+  // ---------- Seed example nodes if empty ----------
+  (function seed(){ if(PENDING.length===0){ const ca = {city:'Toronto',state:'Ontario',country:'Canada',platform:'WW3:SIM/NASA‑OPS',population:'2930000',gdp:'165000000000',outputs:'finance; media; EV supply services',exports:'nickel; uranium; lumber',imports:'semiconductors; rare earths',synth:'energy hubs; cold‑chain logistics'}; const us = {city:'Houston',state:'Texas',country:'United States',platform:'WW3:SIM/NASA‑OPS',population:'2300000',gdp:'490000000000',outputs:'aerospace; energy; petrochem',exports:'crude; LNG; chemicals',imports:'specialty alloys; robotics',synth:'refining; launch ops; ports'}; PENDING.push({version:1, op:"econ.node", args:{city:ca.city,state:ca.state,country:ca.country,platform:ca.platform}, inputs:[], outputs:[{artifact_cid:"econ://outputs",glyph_hash:"",claim:ca.outputs},{artifact_cid:"econ://exports",glyph_hash:"",claim:ca.exports},{artifact_cid:"econ://imports",glyph_hash:"",claim:ca.imports}], work:{population:Number(ca.population),gdp_usd:Number(ca.gdp),synthesizers:ca.synth,narrative:'economic‑supremacy·canada+usa·ww3-encoder'}, signatures:[]}, {version:1, op:"econ.node", args:{city:us.city,state:us.state,country:us.country,platform:us.platform}, inputs:[], outputs:[{artifact_cid:"econ://outputs",glyph_hash:"",claim:us.outputs},{artifact_cid:"econ://exports",glyph_hash:"",claim:us.exports},{artifact_cid:"econ://imports",glyph_hash:"",claim:us.imports}], work:{population:Number(us.population),gdp_usd:Number(us.gdp),synthesizers:us.synth,narrative:'economic‑supremacy·canada+usa·ww3-encoder'}, signatures:[]} ); }
+    redrawPending(); redrawChain(); redrawTrade(); redrawSpec(); redrawUAP(); redrawFlow(); redrawVisits(); redrawBookmarks(); })();
+  </script>
+</body>
+</html>
